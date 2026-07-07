@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создать кошелёк</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        body {
+            margin: 0;
+            background-color: #121212;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUp 0.8s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .wallet-card {
+            background-color: #1e1e1e;
+            width: 100%;
+            max-width: 420px;
+            padding: 35px;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .wallet-card h1 {
+            color: #fff;
+            font-size: 22px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input,
+        select {
+            background-color: #2c2c2c;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #4dabf7;
+            background-color: #333;
+        }
+
+        input::placeholder {
+            color: #aaa;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-actions button,
+        .form-actions a {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-actions button {
+            background-color: #4dabf7;
+            color: #fff;
+            border: none;
+        }
+
+        .form-actions button:hover {
+            background-color: #1a73e8;
+            box-shadow: 0 0 8px rgba(77, 171, 247, 0.6);
+        }
+
+        .form-actions a {
+            background-color: #2c2c2c;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .form-actions a:hover {
+            background-color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wallet-card">
+        <h1>Добавление кошелька</h1>
+        {% for message in messages %}
+        {% if message %}
+        <p>{{ message }}</p>
+        {% endif %}
+        {% endfor %}
+        <form action="" method="post">
+            {% csrf_token %}
+            <input type="text" name="name" placeholder="Наименование кошелька" required>
+            <input type="number" step="0.00" name="balance" placeholder="Начальный баланс кошелька" required>
+            <select name="currency" required>
+                <option value="" disabled selected>Выберите валюту:</option>
+                {% for c in currencies %}
+                <option value="{{ c.code }}">{{ c.title }}</option>
+                {% endfor %}
+            </select>
+            <div class="form-actions">
+                <button type="submit">Добавить</button>
+                <a href="{% url 'profile' %}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>

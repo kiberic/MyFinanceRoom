@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перевод средств</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #0d0e12;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: #ffffff;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp .5s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            padding: 20px 40px;
+            background-color: rgba(26, 27, 34, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);             width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+            background: linear-gradient(90deg, #3481c1, #3bc9db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .header a {
+            text-decoration: none;
+            color: #a6a6a6;
+            margin-left: 24px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .header a:hover {
+            color: #4dabf7;
+        }
+
+        /* КАРТОЧКА ПЕРЕВОДА */
+        .transfer-card {
+            background-color: rgba(26, 27, 34, 0.85);
+            margin-top: 50px;
+            width: 100%;
+            max-width: 480px;
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid #2a2a2a;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .transfer-card h2 {
+            text-align: center;
+            font-size: 24px;
+            margin: 0 0 30px 0;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .messages {
+            margin-bottom: 25px;
+        }
+
+        .messages p {
+            background: rgba(255, 71, 87, 0.1);
+            border-left: 4px solid #ff4757;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #ff4757;
+            margin: 0 0 10px 0;
+            font-weight: 500;
+        }
+        
+        .messages p.success {
+            background: rgba(46, 213, 115, 0.1);
+            border-left: 4px solid #2ed573;
+            color: #2ed573;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #aaa;
+            font-weight: 500;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 16px;
+            background-color: #131313a8;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4dabf7;
+            background-color: #2d2d2d;
+            box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.15);
+        }
+
+        textarea {
+            resize: none;
+            height: 90px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background-color: #4dabf7;
+            border: none;
+            border-radius: 10px;
+            color: #121212;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.25s ease;
+            margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(77, 171, 247, 0.2);
+        }
+
+        button:hover {
+            background-color: #3b95de;
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(77, 171, 247, 0.35);
+        }
+
+        .actions {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .back-link {
+            color: #888;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Денежные переводы</h1>
+        <p>
+            <a href="{% url 'home' %}">Домой</a>
+            <a href="{% url 'wallet' %}">В кошелёк</a>
+            <a href="{% url 'all_history' %}">История</a>
+        </p>
+    </div>
+
+    <div class="transfer-card">
+        <h2>Новый перевод</h2>
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <p class="{% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Сумма перевода:</label>
+                {{ form.summ }}
+            </div>
+
+            <div class="form-group">
+                <label>Номер телефона или кошелька получателя:</label>
+                {{ form.phone }}
+            </div>
+
+            <div class="form-group">
+                <label>Имя:</label>
+                {{ form.fname }}
+            </div>
+
+            <div class="form-group">
+                <label>Валюта операции:</label>
+                {{ form.currency }}
+            </div>
+
+            <div class="form-group">
+                <label>Комментарий к переводу (необязательно):</label>
+                {{ form.comment }}
+            </div>
+
+            <button type="submit">Подтвердить перевод</button>
+        </form>
+
+        <div class="actions">
+            <a href="{% url 'wallet' %}" class="back-link">← Вернуться в кошелек</a>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <title>Домашняя страница</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0d0e12;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 0.5s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        .container-home {
+            background-color: #16171e;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 480px;
+            padding: 45px 35px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo-block {
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .container-home h1 {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 0 0 12px 0;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #4dabf7, #3bc9db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-underline {
+            width: 50px;
+            height: 4px;
+            background: linear-gradient(90deg, #4dabf7, #3bc9db);
+            border-radius: 2px;
+            margin: 0 auto;
+        }
+
+        .container-home 
+        .menu-btn {
+            text-decoration: none;
+            color: #e0e0e0;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            background-color: #21232c;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .container-home 
+        .menu-btn:hover {
+            background-color: #2b2e3a;
+            border-color: rgba(77, 171, 247, 0.4);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(77, 171, 247, 0.15);
+        }
+
+        .container-home 
+        .menu-btn.primary-btn {
+            background-color: rgba(77, 171, 247, 0.1);
+            border-color: rgba(77, 171, 247, 0.2);
+            color: #4dabf7;
+        }
+        .container-home .menu-btn.primary-btn:hover {
+            background-color: #4dabf7;
+            color: #0d0e12;
+            border-color: #4dabf7;
+        }
+
+        .container-home .about-link {
+            text-decoration: none;
+            color: #70727d;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 15px;
+            padding: 8px 20px;
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .container-home .about-link:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-home">
+        <div class="logo-block">
+            <h1>MyFinanceRoom</h1>
+            <div class="logo-underline"></div>
+        </div>
+        
+        
+        {% if not user %}
+        <a href="{% url 'register' %}" class="menu-btn primary-btn">Регистрация</a>
+        {% endif %}
+        
+        {% if user %}
+        <a href="{% url 'profile' %}" class="menu-btn primary-btn">Профиль</a>
+        {% endif %}
+        
+        <a href="{% url 'income_list' %}" class="menu-btn">Доходы</a>
+        {% if wallet %}
+            <a href="{% url 'tranzaction_actions' %}" class="menu-btn">Транзакции</a>
+        {% endif %}
+        <a href="{% url 'distribution' %}" class="menu-btn">Распределение</a>
+        
+        <a href="{% url 'about' %}" class="about-link">О нас</a>
+    </div>
+</body>
+</html>

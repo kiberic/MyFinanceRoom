@@ -1,0 +1,248 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <title>Пополнение баланса</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #0d0e12;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp .5s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            padding: 20px 40px;
+            background-color: rgba(26, 27, 34, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .header h1 {
+            color: #4dabf7;
+            background: linear-gradient(90deg, #4dabf7, #3bc9db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .header p {
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .header a {
+            text-decoration: none;
+            color: #a6a6a6;
+            margin-left: 24px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .header a:hover {
+            color: #4dabf7;
+        }
+
+        .header a.logout-btn:hover {
+            color: #ff4757;
+        }
+
+        .deposit-card {
+            background-color: rgba(26, 27, 34, 0.85);
+            margin-top: 100px;
+            max-width: 480px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid #2a2a2a;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .balance-box {
+            background-color: #18181884;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #2e2e2e;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .balance-box span {
+            display: block;
+            font-size: 13px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .balance-box strong {
+            font-size: 28px;
+            color: #2ed573;
+            font-weight: 900;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input,
+        select {
+            background-color: #01010194;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 16px;
+            color: #fff;
+            width: 100%;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #4dabf7;
+            background-color: #2d2d2d;
+            box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.15);
+        }
+
+        /* Отключаем стрелочки у инпута суммы */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* КНОПКА ОТПРАВКИ */
+        button {
+            width: 100%;
+            padding: 16px;
+            background-color: #4dabf7;
+            border: none;
+            border-radius: 10px;
+            color: #121212;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.25s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(77, 171, 247, 0.2);
+        }
+
+        button:hover {
+            background-color: #3b95de;
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(77, 171, 247, 0.35);
+        }
+
+        .messages {
+            margin-bottom: 25px;
+        }
+
+        .messages p {
+            background: rgba(255, 71, 87, 0.1);
+            border-left: 4px solid #ff4757;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #ff4757;
+            margin: 0 0 10px 0;
+            font-weight: 500;
+        }
+
+        .messages p.success {
+            background: rgba(46, 213, 115, 0.1);
+            border-left: 4px solid #2ed573;
+            color: #2ed573;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Пополнение баланса</h1>
+        <p>
+            <a href="{% url 'home' %}">Домой</a>
+            <a href="{% url 'wallet' %}">В кошелёк</a>
+            <a href="{% url 'profile' %}" class="logout-btn">Выйти</a>
+        </p>
+    </div>
+
+    <div class="deposit-card">
+
+        <div class="balance-box">
+            <span>Текущий остаток</span>
+            <strong>{{ wallet.balance }} {{ wallet.currency.code }}</strong>
+        </div>
+
+        <div class="messages">
+            {% if messages %}
+            {% for message in messages %}
+            <p>{{ message }}</p>
+            {% endfor %}
+            {% endif %}
+        </div>
+
+        <form action="" method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="summ">Укажите сумму:</label>
+                <input type="number" step="0.01" id="summ" name="summ" placeholder="0.00" required>
+            </div>
+
+            <div class="form-group">
+                <label for="currency">Валюта зачисления:</label>
+                <select id="currency" name="currency" required>
+                    <option value="{{ wallet.currency.code }}">{{ wallet.currency.title }} ({{ wallet.currency.code }})
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit">Подтвердить пополнение</button>
+        </form>
+    </div>
+</body>
+
+</html>

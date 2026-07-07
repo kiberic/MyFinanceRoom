@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <title>Детали транзакции №{{ number }}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #121212;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp .5s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* КАРТОЧКА ЧЕКА: Стала просторнее и солиднее */
+        .receipt-card {
+            background-color: #1e1e1e;
+            width: 100%;
+            max-width: 480px;
+            padding: 45px 40px;
+            border-radius: 16px;
+            border: 1px solid #2a2a2a;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+
+        /* БЕЙДЖ СТАТУСА/НОМЕРА */
+        .status-badge {
+            background-color: rgba(77, 171, 247, 0.1);
+            color: #4dabf7;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            text-transform: uppercase;
+            border: 1px solid rgba(77, 171, 247, 0.2);
+        }
+
+        /* СУММА: Крупный акцентный шрифт */
+        .amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 25px 0 8px;
+        }
+
+        /* Умная подсветка суммы, если это пополнение */
+        .receipt-card.tr-deposit .amount {
+            color: #2ed573;
+        }
+        .receipt-card.tr-deposit .status-badge {
+            color: #2ed573;
+            background-color: rgba(46, 213, 115, 0.1);
+            border-color: rgba(46, 213, 115, 0.2);
+        }
+
+        /* ИМЯ ПОЛЬЗОВАТЕЛЯ */
+        .user-name {
+            font-size: 16px;
+            color: #aaa;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 15px;
+        }
+
+        /* СТРОКИ С ИНФОРМАЦИЕЙ */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .info-label {
+            color: #888888;
+        }
+
+        .info-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* БЛОК С КОММЕНТАРИЕМ */
+        .comments-section {
+            margin-top: 30px;
+            padding: 18px;
+            background-color: #252525;
+            border-radius: 10px;
+            text-align: left;
+            border: 1px solid #2e2e2e;
+        }
+
+        .comments-section h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0 0 8px 0;
+            color: #4dabf7;
+        }
+
+        .comment-item {
+            color: #e0e0e0;
+            font-style: italic;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* КНОПКА НАЗАД: Полноразмерная, удобная */
+        .back-link {
+            display: inline-block;
+            margin-top: 35px;
+            background-color: #4dabf7;
+            padding: 16px;
+            color: #121212;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.2s ease-in-out;
+            border-radius: 10px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(77, 171, 247, 0.2);
+        }
+
+        .back-link:hover {
+            background-color: #3b95de;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(77, 171, 247, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="receipt-card {% if operation.type == 'deposit' %}tr-deposit{% endif %}">
+        <span class="status-badge">Операция №{{ operation.id }}</span>
+
+        <div class="amount">
+            {% if operation.type == 'deposit' %}+{% else %}-{% endif %}{{ operation.summ }} {{ operation.currency.code }}
+        </div>
+        <div class="user-name">Инициатор: <strong>{{ operation.user.fname }} 
+            {% if user.phone %} 
+                ({{ user.phone }})
+            {% endif %}
+            </strong></div>
+
+        <div class="info-row">
+            <span class="info-label">Пометка:</span>
+            <span class="info-value">{{ operation.get_type_display }}</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Описание:</span>
+            <span class="info-value">{{ operation.description }}</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Дата и время:</span>
+            <span class="info-value">{{ operation.date }}</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Порядковый номер:</span>
+            <span class="info-value">#{{ number }}</span>
+        </div>
+
+        <div class="comments-section">
+            <h3>Комментарий к платежу:</h3>
+            {% for comm in comments %}
+            <div class="comment-item">
+                «{{ comm.description }}»
+            </div>
+            {% empty %}
+            <p style="color: #666; margin: 0; font-size: 14px;">Пользователь не оставил комментарий</p>
+            {% endfor %}
+        </div>
+
+        <a href="{% url 'all_history' %}" class="back-link">← Вернуться к истории</a>
+    </div>
+</body>
+
+</html>

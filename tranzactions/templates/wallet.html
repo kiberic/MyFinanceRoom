@@ -1,0 +1,258 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <title>Кошелёк пользователя</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #0d0e12;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp .5s ease-out forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            padding: 20px 40px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid #2a2a2a;
+            background-color: rgba(26, 27, 34, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .header h1 {
+            color: #4dabf7;
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #4dabf7, #3bc9db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header h1 img.icon-wallet {
+            width: 36px;
+            height: 36px;
+            margin-left: 12px;
+        }
+
+        .header p {
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .header a {
+            text-decoration: none;
+            color: #a6a6a6;
+            margin-left: 24px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .header a:hover {
+            color: #4dabf7;
+            transform: translateY(-1px);
+        }
+
+        /* Выделение золотым цветом для кнопок действий */
+        .header a[href*="deposit"], .header a[href*="transfer"] {
+            color: #d29a00;
+        }
+        
+        .header a[href*="deposit"]:hover, .header a[href*="transfer"]:hover {
+            color: #ffb300;
+        }
+
+        /* ЦЕНТРАЛЬНЫЙ КОНТЕЙНЕР: Ограничивает контент по ширине */
+        .main-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 40px 20px;
+        }
+
+        .data h2 {
+            color: #fff;
+            font-size: 24px;
+            padding-left: 15px;
+            border-left: 4px solid #4dabf7;
+            margin: 0 0 25px 0;
+            font-weight: 600;
+        }
+
+        .wallet-user {
+            background-color: #16171e;
+            padding: 20px 25px;
+            border-radius: 12px;
+            font-size: 18px;
+            color: #e0e0e0;
+            margin-bottom: 25px;
+            border: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .wallet-user p {
+            margin: 0;
+        }
+
+        .wallet-user a {
+            color: #4dabf7;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            background: rgba(77, 171, 247, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .wallet-user a:hover {
+            background: #4dabf7;
+            color: #121212;
+        }
+
+        .icon-help {
+            width: 18px;
+            height: 18px;
+            background-color: transparent;
+        }
+
+        .data-wallet {
+            background-color: #16171e;
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid #333;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .data-wallet p {
+            margin: 0;
+            font-size: 16px;
+            color: #aaa;
+        }
+
+        .data-wallet p strong {
+            display: block;
+            color: #fff;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .data-wallet p.balance-display {
+            grid-column: span 2;
+            font-size: 42px;
+            font-weight: 700;
+            color: #2ed573;
+            margin-top: 10px;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+        }
+
+        .history-link-container {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .btn-history {
+            display: inline-block;
+            padding: 16px 40px;
+            color: #4dabf7;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            border: 2px solid #4dabf7;
+            border-radius: 10px;
+            letter-spacing: 0.5px;
+            transition: all 0.25s ease;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .btn-history:hover {
+            background-color: #4dabf7;
+            color: #121212;
+            box-shadow: 0 6px 20px rgba(77, 171, 247, 0.4);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Мой кошелёк
+            <img class="icon-wallet" src="https://img.icons8.com/?size=160&id=AyHHKGHt204t&format=png" alt="wallet-icon">
+        </h1>
+        <p>
+            <a href="{% url 'home' %}">Домой</a>
+            <a href="{% url 'profile' %}">Профиль</a>
+            <a href="{% url 'deposit' wallet.id %}">Пополнить</a>
+            <a href="{% url 'tranzaction_actions' %}">Переводы</a>
+        </p>
+    </div>
+
+    <div class="main-container">
+        <div class="data">
+            <h2>Данные о кошельке:</h2>
+            
+            <div class="wallet-user">
+                <p>Кошелёк пользователя: <strong>{{ wallet.user.fname }} {{ wallet.user.lname }}</strong></p>
+                <a href="{% url 'profile' %}">
+                    <img class="icon-help" src="https://img.icons8.com/?size=48&id=95852&format=png" alt="info-icon">
+                    Подробнее
+                </a>
+            </div>
+            
+            <div class="data-wallet">
+                <p><strong>ID Кошелька</strong> #{{ wallet.id }}</p>
+                <p><strong>Валюта</strong> {{ wallet.currency.code }}</p>
+                <p class="balance-display"><strong>Текущий баланс</strong> {{ wallet.balance }} {{ wallet.currency.code }}</p>
+            </div>
+        </div>
+        
+        <div class="history-link-container">
+            <a href="{% url 'all_history' %}" class="btn-history">Просмотреть историю транзакций</a>
+        </div>
+    </div>
+</body>
+
+</html>
